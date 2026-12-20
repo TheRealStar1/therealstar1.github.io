@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Repost-Archiv</title>
+<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
+<style>
+:root{--bg:#08080c;--card:#14141c;--line:#262633;--fg:#f4f4f7;--mute:#8d8d9c;--cy:#25f4ee;--pk:#fe2c55;--bh:0px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,select,input{font:inherit;color:var(--fg)}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.btn{background:var(--pk);border:0;border-radius:999px;padding:.8rem 1.4rem;font-weight:700;min-height:48px;cursor:pointer}
+.btn.alt{background:transparent;border:1px solid var(--line);font-weight:500}
+[hidden]{display:none!important}
+#start{max-width:30rem;margin:0 auto;padding:9vh 1.25rem 3rem}
+#start h1{font-size:2.4rem;line-height:1.05;margin:0 0 .8rem;letter-spacing:-.03em}
+#start .lead{color:var(--mute);margin:0 0 1.4rem}
+#start ol{list-style:none;padding:0;margin:0 0 1.6rem;display:grid;gap:.6rem}
+#start li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.8rem 1rem;color:var(--mute)}
+#start li b{color:var(--fg)}
+#start small{display:block;margin-top:1rem;color:var(--mute)}
+#status{color:var(--cy);min-height:1.5rem;margin-top:.8rem}
+.bar{position:sticky;top:0;z-index:5;background:rgba(8,8,12,.93);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:.6rem 1rem .5rem}
+.row{display:flex;gap:.45rem;align-items:center}
+.top{justify-content:space-between;margin-bottom:.5rem}
+.logo{font-size:1.15rem;font-weight:800;letter-spacing:-.02em}
+#cnt{color:var(--mute);font-size:.9rem}
+.sc{overflow-x:auto;scrollbar-width:none;padding-bottom:.2rem}
+.chip,.bar select,.bar input[type=date]{flex:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.4rem .8rem;font-size:.85rem;min-height:38px;cursor:pointer;display:flex;align-items:center;gap:.35rem;color:var(--fg)}
+.bar input[type=date]{color-scheme:dark;border-radius:10px}
+.chip input{display:none}
+.chip.on,.chip:has(input:checked){border-color:var(--cy);color:var(--cy)}
+.months{display:flex;gap:.4rem;overflow-x:auto;padding:.6rem 1rem;scrollbar-width:none}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.6rem,1fr));gap:.55rem;padding:0 1rem}
+.mh{grid-column:1/-1;position:sticky;top:var(--bh);z-index:2;margin:.9rem -1rem .1rem;padding:.45rem 1rem;font-size:1.05rem;letter-spacing:-.01em;background:linear-gradient(var(--bg) 70%,transparent)}
+.t{position:relative;aspect-ratio:9/16;border:1px solid rgba(255,255,255,.07);border-radius:14px;overflow:hidden;color:#fff;padding:.65rem;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;cursor:pointer;text-align:left;background:linear-gradient(165deg,hsl(var(--h) 50% 22%),hsl(calc(var(--h) + 55) 55% 9%))}
+.t .mb{background:rgba(0,0,0,.38);border-radius:999px;padding:.12rem .55rem;font-size:.75rem}
+.t .day{font-size:3.4rem;line-height:.9;font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums;align-self:center;margin:auto 0}
+.t .tm{font-size:.78rem;opacity:.8}
+.t .ck,.t .hr{position:absolute;right:.5rem;font-style:normal;font-size:.9rem;display:none}
+.t .hr{bottom:.45rem;color:var(--pk)}.t .ck{top:.5rem;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--cy);color:#000;text-align:center;line-height:1.5rem;font-weight:800}
+.t.fav .hr{display:block}.t.sel{outline:3px solid var(--cy);outline-offset:-3px}.t.sel .ck{display:block}
+.t.dead{filter:grayscale(1) brightness(.5)}.t.dead::after{content:"nicht mehr da";position:absolute;left:.65rem;bottom:.5rem;font-size:.72rem}
+#more{display:block;margin:1.2rem auto 5rem}
+#sb{position:fixed;left:.6rem;right:.6rem;bottom:calc(.6rem + env(safe-area-inset-bottom));z-index:8;background:var(--card);border:1px solid var(--cy);border-radius:18px;padding:.6rem;display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+#sb span{margin-right:auto;padding-left:.4rem}#sb .btn{min-height:40px;padding:.4rem 1rem}
+#modal,#st{position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55rem;padding:env(safe-area-inset-top) 1rem env(safe-area-inset-bottom)}
+#pl{width:min(92vw,calc((100dvh - 12rem)*9/16));aspect-ratio:9/16;border:0;border-radius:14px;background:#000}
+#hf{position:fixed;left:-9px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0}
+#info{text-align:center;color:var(--mute);font-size:.9rem}
+#note{color:var(--pk);min-height:1.3rem;text-align:center;max-width:30rem;font-size:.9rem}
+.nav{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:center;align-items:center}
+.nav .btn{min-height:44px;padding:.5rem 1rem}.nav a{color:var(--cy)}
+#st{justify-content:flex-start;overflow:auto;align-items:stretch;padding:1rem}
+#sbody{max-width:34rem;width:100%;margin:0 auto}
+#sbody h3{margin:1.4rem 0 .5rem;font-size:1rem}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.6rem .8rem;color:var(--mute);font-size:.85rem}
+.sum b{display:block;color:var(--fg);font-size:1.3rem}
+.rw{display:flex;align-items:center;gap:.5rem;font-size:.85rem;margin:.2rem 0}.rw span{width:4.2rem;color:var(--mute)}.rw em{width:2.5rem;font-style:normal;text-align:right}
+.b{flex:1;background:var(--card);border-radius:6px;height:.7rem}.b i{display:block;height:100%;background:var(--cy);border-radius:6px}
+.hrs{display:flex;align-items:flex-end;gap:2px;height:5rem}.hrs i{flex:1;background:var(--pk);border-radius:3px 3px 0 0;min-height:2px}
+.hl{display:flex;justify-content:space-between;color:var(--mute);font-size:.75rem}
+</style></head><body>
+<section id="start">
+<h1>Repost-Archiv</h1>
+<p class="lead">Alle deine TikTok-Reposts, sortiert nach dem Tag, an dem du sie repostet hast.</p>
+<ol><li><b>Daten anfordern:</b> in TikTok unter Einstellungen, Konto, Deine Daten herunterladen. Format <b>JSON</b> wählen.</li>
+<li><b>Herunterladen:</b> sobald die Datei fertig ist (ZIP oder JSON).</li>
+<li><b>Hier auswählen:</b> die Datei wird nur in deinem Browser gelesen, nichts wird hochgeladen.</li></ol>
+<button class="btn" id="pick">Export-Datei auswählen</button>
+<input type="file" id="fx" accept=".json,.zip,application/json,application/zip" hidden>
+<div id="status" role="status"></div>
+<small>Hast du schon einen gesicherten Stand? Du kannst ihn nach dem Laden der Export-Datei einlesen.</small>
+</section>
+<section id="app" hidden>
+<header class="bar" id="bar">
+<div class="row top"><span class="logo">Repost-Archiv</span><span id="cnt"></span></div>
+<div class="row sc">
+<select id="sort" aria-label="Sortierung"><option value="neu">Neueste zuerst</option><option value="alt">Älteste zuerst</option></select>
+<input type="date" id="df" aria-label="Von"><input type="date" id="dt" aria-label="Bis">
+<label class="chip"><input type="checkbox" id="fav">♥ Favoriten</label>
+<label class="chip"><input type="checkbox" id="tot">Nur nicht mehr verfügbare</label>
+<button class="chip" id="sel">Auswählen</button>
+<button class="chip" id="rnd">Zufälliger Repost</button>
+<button class="chip" id="stb">Statistik</button>
+<button class="chip" id="chk">Verfügbarkeit prüfen</button>
+<button class="chip" id="bsv">Stand sichern</button>
+<button class="chip" id="bld">Stand laden</button>
+<input type="file" id="fs" accept=".json" hidden>
+</div></header>
+<nav class="months" id="months"></nav>
+<div id="grid"></div>
+<button class="btn alt" id="more">Mehr anzeigen</button>
+</section>
+<div id="sb" hidden><span id="sct"></span><button class="btn alt" id="sci">IDs kopieren</button><button class="btn alt" id="scs">CSV</button><button class="btn alt" id="sca">Alle</button><button class="btn" id="scx">Fertig</button></div>
+<div id="st" hidden><div id="sbody"></div><button class="btn alt" id="stx" style="align-self:center;margin:1rem 0">Schließen</button></div>
+<div id="modal" hidden>
+<iframe id="pl" title="TikTok-Video" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<div id="note"></div><div id="info"></div>
+<div class="nav"><button class="btn alt" id="pv" aria-label="Vorheriges">◀</button><button class="btn alt" id="fv" aria-label="Favorit">♡</button><button class="btn alt" id="mu">Ton an</button><button class="btn alt" id="cl">Schließen</button><button class="btn alt" id="nx" aria-label="Nächstes">▶</button></div>
+<div class="nav"><button class="btn alt" id="alt">Ersatz-Player</button><a id="ext" target="_blank" rel="noopener">Auf TikTok öffnen</a></div>
+</div>
+<iframe id="hf" title="" aria-hidden="true" tabindex="-1"></iframe>
+<script>
+class RepostScanner{
+  constructor(){this.tail="";this.state="search";this.buf="";this.depth=0;this.inStr=false;this.esc=false;this.done=false}
+  push(chunk){
+    if(this.done)return;let s=chunk;
+    if(this.state==="search"){s=this.tail+chunk;const m=/"RepostList"\s*:\s*\[/.exec(s);
+      if(!m){this.tail=s.slice(-64);return}this.state="array";s=s.slice(m.index+m[0].length-1)}
+    for(let i=0;i<s.length;i++){const c=s[i];
+      if(this.inStr){if(this.esc)this.esc=false;else if(c==="\\")this.esc=true;else if(c==='"')this.inStr=false}
+      else if(c==='"')this.inStr=true;
+      else if(c==="["||c==="{")this.depth++;
+      else if(c==="]"||c==="}"){this.depth--;if(this.depth===0){this.buf+=s.slice(0,i+1);this.done=true;return}}}
+    this.buf+=s}
+  result(){if(!this.done)throw new Error("RepostList nicht gefunden");return JSON.parse(this.buf)}
+}
+const $=i=>document.getElementById(i),MON=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"],MF=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"],WD=["So","Mo","Di","Mi","Do","Fr","Sa"],PAGE=120;
+const rd=k=>{try{return new Set(JSON.parse(localStorage.getItem(k)||"[]"))}catch(e){return new Set}};
+let ALL=[],view=[],shown=0,month=null,cur=-1,pt=null,last="",selMode=false,chk=false,waiter=null,alt=false,DEAD=rd("dead"),FAV=rd("fav"),SEL=new Set;
+const save=()=>{try{localStorage.setItem("dead",JSON.stringify([...DEAD]));localStorage.setItem("fav",JSON.stringify([...FAV]))}catch(e){}};
+const wd=r=>new Date(r.d.slice(0,10)+"T12:00:00").getDay(),fmt=d=>d.slice(8,10)+"."+d.slice(5,7)+"."+d.slice(0,4),note=t=>$("note").textContent=t;
+async function lese(file){
+  const sc=new RepostScanner(),td=new TextDecoder(),rdr=file.stream().getReader();let first=true,zip=null,used=false;
+  const feed=u=>sc.push(td.decode(u,{stream:true}));
+  for(;;){const {done,value}=await rdr.read();if(done)break;
+    if(first){first=false;if(value[0]===0x50&&value[1]===0x4b){
+      if(!window.fflate)throw new Error("ZIP konnte nicht entpackt werden (Internetverbindung?)");
+      zip=new fflate.Unzip();zip.register(fflate.UnzipInflate);
+      zip.onfile=f=>{if(!used&&/\.json$/i.test(f.name)&&!/__MACOSX/.test(f.name)){used=true;f.ondata=(e,d)=>{if(e)throw e;if(!sc.done)feed(d)};f.start()}}}}
+    zip?zip.push(value):feed(value);
+    if(sc.done){try{rdr.cancel()}catch(e){}break}}
+  if(zip&&!sc.done)zip.push(new Uint8Array(0),true);
+  return sc.result();
+}
+async function ladeDatei(file){
+  const st=$("status");st.textContent="Lese Datei …";
+  try{const L=await lese(file);
+    ALL=L.map((e,i)=>{const m=/(\d{15,})/.exec(e.Link||"");return m?{d:e.Date||"",id:m[1],n:i+1,l:/^https?:\/\//.test(e.Link||"")?e.Link:""}:null}).filter(Boolean);
+    if(!ALL.length)throw new Error("leer")}
+  catch(e){st.textContent="Das hat nicht geklappt. "+(/leer|RepostList/.test(e.message)?"In dieser Datei stehen keine Reposts. Hast du beim Anfordern das Format JSON gewählt?":e.message);return}
+  st.textContent="";$("start").hidden=true;$("app").hidden=false;months();apply();
+}
+function months(){const c={};ALL.forEach(r=>{const k=r.d.slice(0,7);c[k]=(c[k]||0)+1});
+  const el=$("months");el.innerHTML="";
+  [["",ALL.length,"Alle"],...Object.keys(c).sort().reverse().map(k=>[k,c[k],MON[+k.slice(5)-1]+" "+k.slice(2,4)])].forEach(([k,n,l])=>{
+    const b=document.createElement("button");b.className="chip"+(k===(month||"")?" on":"");b.textContent=l+" ("+n+")";
+    b.onclick=()=>{month=k||null;months();apply()};el.appendChild(b)})}
+function apply(){const df=$("df").value,dt=$("dt").value,tot=$("tot").checked,fv=$("fav").checked;
+  view=ALL.filter(r=>{const d=r.d.slice(0,10);return(!month||r.d.slice(0,7)===month)&&(!df||d>=df)&&(!dt||d<=dt)&&(!tot||DEAD.has(r.id))&&(!fv||FAV.has(r.id))});
+  view.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);if($("sort").value==="alt")view.reverse();
+  shown=0;last="";$("grid").innerHTML="";$("cnt").textContent=view.length.toLocaleString("de-DE")+" Reposts";
+  document.documentElement.style.setProperty("--bh",$("bar").offsetHeight+"px");more()}
+function tile(r,i){const t=document.createElement("button");
+  t.className="t"+(DEAD.has(r.id)?" dead":"")+(FAV.has(r.id)?" fav":"")+(SEL.has(r.id)?" sel":"");
+  t.dataset.i=i;t.dataset.id=r.id;t.style.setProperty("--h",parseInt(r.id.slice(-3),10)%360);
+  t.setAttribute("aria-label","Repost vom "+r.d);
+  t.innerHTML='<span class="mb">'+MON[+r.d.slice(5,7)-1]+" "+r.d.slice(0,4)+'</span><span class="day">'+r.d.slice(8,10)+'</span><span class="tm">'+WD[wd(r)]+", "+r.d.slice(11,16)+'</span><i class="ck">✓</i><i class="hr">♥</i>';
+  return t}
+function more(){const f=document.createDocumentFragment();
+  view.slice(shown,shown+PAGE).forEach((r,j)=>{const k=r.d.slice(0,7);
+    if(k!==last){last=k;const h=document.createElement("h2");h.className="mh";h.textContent=MF[+k.slice(5)-1]+" "+k.slice(0,4);f.appendChild(h)}
+    f.appendChild(tile(r,shown+j))});
+  $("grid").appendChild(f);shown=Math.min(shown+PAGE,view.length);$("more").hidden=shown>=view.length}
+const tl=id=>$("grid").querySelector('[data-id="'+id+'"]');
+function markDead(id){DEAD.add(id);save();const t=tl(id);t&&t.classList.add("dead")}
+const purl=id=>"https://www.tiktok.com/player/v1/"+id+"?embed_from=oembed&music_info=1&description=1&autoplay=1&muted=1";
+function open(i){if(i<0||i>=view.length)return;cur=i;const r=view[i];
+  clearTimeout(pt);alt=false;$("alt").textContent="Ersatz-Player";$("pl").src=purl(r.id);
+  $("fv").textContent=FAV.has(r.id)?"♥":"♡";
+  note(DEAD.has(r.id)?"Dieses Video ist vermutlich nicht mehr verfügbar.":"");
+  if(location.protocol==="file:")note("Der TikTok-Player läuft nur, wenn die Seite online (https) liegt. Öffne das Video sonst über „Auf TikTok öffnen“.");
+  else pt=setTimeout(()=>note("Bleibt das Bild schwarz? Probier den Ersatz-Player oder öffne das Video direkt auf TikTok."),6000);
+  $("info").textContent="Repost vom "+fmt(r.d)+", "+r.d.slice(11,16)+" Uhr (Nr. "+r.n+")";
+  $("ext").href=r.l||"https://www.tiktokv.com/share/video/"+r.id+"/";$("modal").hidden=false}
+function close(){clearTimeout(pt);$("modal").hidden=true;$("pl").src="about:blank"}
+function selUI(){$("sct").textContent=SEL.size+" ausgewählt";$("sb").hidden=!selMode}
+const rows=()=>SEL.size?ALL.filter(r=>SEL.has(r.id)):view;
+const cp=async(t,b)=>{try{await navigator.clipboard.writeText(t);const o=b.textContent;b.textContent="Kopiert ✓";setTimeout(()=>b.textContent=o,1500)}catch(e){prompt("Zum Kopieren:",t)}};
+const dl=(n,t,m)=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+function stats(){const m={},w=Array(7).fill(0),h=Array(24).fill(0),dd={};
+  ALL.forEach(r=>{const k=r.d.slice(0,7),d=r.d.slice(0,10);m[k]=(m[k]||0)+1;dd[d]=(dd[d]||0)+1;if(r.d.length>=16){w[wd(r)]++;h[+r.d.slice(11,13)]++}});
+  const ks=Object.keys(m).sort(),mx=Math.max(...Object.values(m)),top=Object.entries(dd).sort((a,b)=>b[1]-a[1])[0],ds=ALL.map(r=>r.d).sort();
+  const bars=(a,x)=>a.map(([l,v])=>'<div class="rw"><span>'+l+'</span><div class="b"><i style="width:'+(v/x*100)+'%"></i></div><em>'+v+'</em></div>').join(""),hm=Math.max(...h)||1;
+  $("sbody").innerHTML='<h3>Überblick</h3><div class="sum"><div><b>'+ALL.length.toLocaleString("de-DE")+'</b>Reposts</div><div><b>'+Math.round(ALL.length/ks.length)+'</b>pro Monat im Schnitt</div><div><b>'+fmt(ds[0])+'</b>erster Repost</div><div><b>'+fmt(ds[ds.length-1])+'</b>letzter Repost</div><div><b>'+(top?top[1]:0)+'</b>am aktivsten Tag ('+(top?fmt(top[0]):"-")+')</div><div><b>'+DEAD.size+' / '+FAV.size+'</b>nicht verfügbar / Favoriten</div></div>'+
+   '<h3>Pro Wochentag</h3>'+bars([1,2,3,4,5,6,0].map(i=>[WD[i],w[i]]),Math.max(...w)||1)+
+   '<h3>Pro Uhrzeit</h3><div class="hrs">'+h.map((v,i)=>'<i title="'+i+' Uhr: '+v+'" style="height:'+v/hm*100+'%"></i>').join("")+'</div><div class="hl"><span>0 Uhr</span><span>6</span><span>12</span><span>18</span><span>23</span></div>'+
+   '<h3>Pro Monat</h3>'+bars(ks.reverse().map(k=>[MON[+k.slice(5)-1]+" "+k.slice(2,4),m[k]]),mx);
+  $("st").hidden=false}
+async function check(){const b=$("chk");if(chk){chk=false;return}chk=true;let n=0;const todo=view.filter(r=>!DEAD.has(r.id));
+  for(const r of todo){if(!chk)break;b.textContent="Stopp ("+(++n)+"/"+todo.length+")";
+    const err=await new Promise(res=>{const t=setTimeout(()=>{waiter=null;res(false)},7000);waiter=v=>{clearTimeout(t);waiter=null;res(v)};$("hf").src=purl(r.id).replace("autoplay=1","autoplay=0")});
+    if(err)markDead(r.id)}
+  $("hf").src="about:blank";chk=false;b.textContent="Verfügbarkeit prüfen"}
+$("pick").onclick=()=>$("fx").click();$("fx").onchange=e=>e.target.files[0]&&ladeDatei(e.target.files[0]);
+$("grid").onclick=e=>{const t=e.target.closest(".t");if(!t)return;
+  if(selMode){const id=t.dataset.id;SEL.has(id)?SEL.delete(id):SEL.add(id);t.classList.toggle("sel");selUI()}else open(+t.dataset.i)};
+$("more").onclick=more;["sort","df","dt","fav","tot"].forEach(i=>$(i).oninput=apply);
+$("sel").onclick=()=>{selMode=!selMode;$("sel").classList.toggle("on",selMode);if(!selMode){SEL.clear();$("grid").querySelectorAll(".sel").forEach(t=>t.classList.remove("sel"))}selUI()};
+$("scx").onclick=()=>$("sel").click();
+$("sca").onclick=()=>{view.forEach(r=>SEL.add(r.id));$("grid").querySelectorAll(".t").forEach(t=>t.classList.toggle("sel",SEL.has(t.dataset.id)));selUI()};
+$("sci").onclick=()=>cp(rows().map(r=>r.id).join("\n"),$("sci"));
+$("scs").onclick=()=>dl("reposts.csv","id;datum;link\n"+rows().map(r=>r.id+";"+r.d+";"+r.l).join("\n"),"text/csv");
+$("rnd").onclick=()=>view.length&&open(Math.floor(Math.random()*view.length));
+$("stb").onclick=stats;$("stx").onclick=()=>$("st").hidden=true;$("chk").onclick=check;
+$("bsv").onclick=()=>dl("repost-archiv-stand.json",JSON.stringify({dead:[...DEAD],fav:[...FAV]}),"application/json");
+$("bld").onclick=()=>$("fs").click();
+$("fs").onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());(j.dead||[]).forEach(x=>DEAD.add(String(x)));(j.fav||[]).forEach(x=>FAV.add(String(x)));save();apply()}catch(x){alert("Die Datei konnte nicht gelesen werden.")}e.target.value=""};
+$("cl").onclick=close;$("pv").onclick=()=>open(cur-1);$("nx").onclick=()=>open(cur+1);
+$("fv").onclick=()=>{const r=view[cur];if(!r)return;FAV.has(r.id)?FAV.delete(r.id):FAV.add(r.id);save();$("fv").textContent=FAV.has(r.id)?"♥":"♡";const t=tl(r.id);t&&t.classList.toggle("fav",FAV.has(r.id))};
+$("mu").onclick=()=>{try{$("pl").contentWindow.postMessage({"x-tiktok-player":true,type:"unMute"},"https://www.tiktok.com")}catch(e){}};
+$("alt").onclick=()=>{const r=view[cur];if(!r)return;clearTimeout(pt);alt=!alt;note("");$("pl").src=alt?"https://www.tiktok.com/embed/v2/"+r.id:purl(r.id);$("alt").textContent=alt?"Standard-Player":"Ersatz-Player"};
+addEventListener("keydown",e=>{if($("modal").hidden)return;if(e.key==="Escape")close();if(e.key==="ArrowLeft")open(cur-1);if(e.key==="ArrowRight")open(cur+1)});
+addEventListener("message",e=>{const d=e.data;if(e.origin!=="https://www.tiktok.com"||!d||typeof d!=="object"||!d["x-tiktok-player"])return;
+  const err=/error/i.test(d.type||"");
+  if(e.source===$("hf").contentWindow){waiter&&waiter(err);return}
+  if(e.source!==$("pl").contentWindow)return;
+  clearTimeout(pt);const r=view[cur];if(!r)return;
+  if(err){markDead(r.id);note("Dieses Video ist nicht mehr verfügbar.")}else if(!DEAD.has(r.id))note("")});
+</script></body></html>
